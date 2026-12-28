@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Shortest%20Path-2,189%20m-6E40C9?style=flat-square" alt="Shortest Path" />
   <img src="https://img.shields.io/badge/Avg%20Tour-29,814%20m-8B5CF6?style=flat-square" alt="Avg Tour" />
   <img src="https://img.shields.io/badge/Delivery%20Rate-~80%25%20(%E2%89%A43d)-238636?style=flat-square" alt="Delivery Rate" />
+  <a href="https://ayushkumr1.github.io/Route-Optimization/"><img src="https://img.shields.io/badge/Live%20Interactive%20Demo-GitHub%20Pages-238636?style=flat-square&logo=githubpages&logoColor=white" alt="Live Interactive Demo" /></a>
 </p>
 
 </div>
