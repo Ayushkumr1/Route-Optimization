@@ -1,178 +1,93 @@
-# We-Doo Parcel Delivery Optimization System
+<div align="center">
 
-A simulation-based optimization system for cargo bike delivery route planning and fleet selection, designed to revolutionize last-mile delivery operations in urban townships.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:5B21B6,100:8B5CF6&height=170&section=header&text=Route%20Optimization&fontSize=40&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=We-Doo%20Cargo%20Bike%20Last-Mile%20Delivery%20Simulation&descAlignY=62&descSize=16" width="100%" alt="Route Optimization Banner" />
 
-## 📋 Overview
+<a href="https://github.com/Ayushkumr1/Route-Optimization">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=A78BFA&center=true&vCenter=true&width=640&lines=A*+%26+Floyd-Warshall+Shortest-Path+Routing;Iterative+Integer+Programming+%2B+Heuristics;~80%25+of+Parcels+Delivered+Within+3+Days" alt="Typing SVG" />
+</a>
 
-This project implements a comprehensive computer simulation model to optimize parcel delivery operations for **We-Doo**, a startup that aims to transform last-mile delivery by combining traditional logistics with eco-friendly cargo bikes. The system analyzes different scenarios to find the optimal balance between operational efficiency, cost-effectiveness, and customer satisfaction.
+<p>
+  <img src="https://img.shields.io/badge/Python-%E2%89%A5%203.7-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Shortest%20Path-2,189%20m-6E40C9?style=flat-square" alt="Shortest Path" />
+  <img src="https://img.shields.io/badge/Avg%20Tour-29,814%20m-8B5CF6?style=flat-square" alt="Avg Tour" />
+  <img src="https://img.shields.io/badge/Delivery%20Rate-~80%25%20(%E2%89%A43d)-238636?style=flat-square" alt="Delivery Rate" />
+</p>
 
-## 🎯 Problem Statement
-
-We-Doo's business model works as follows:
-- Traditional delivery companies drop parcels at a secure warehouse location
-- Local drivers use electric cargo bikes to deliver parcels to customers in the evening
-- The challenge: optimize bike selection (range) and route planning to ensure efficient operations
-
-## ✨ Key Features
-
-- **Map Generation**: Automated creation of delivery network with 50 customer locations
-- **Pathfinding Algorithms**: 
-  - A* Algorithm for optimal routing
-  - Floyd-Warshall Algorithm for all-pairs shortest paths
-- **Route Optimization**: Iterative Integer Programming and Heuristic Methods for round-trip optimization
-- **Multi-Scenario Simulation**: Tests various combinations of:
-  - Parcel probability values (p): 0.20, 0.22, 0.25, 0.30, 0.40
-  - Cargo bike ranges: 30km, 35km, 40km, 45km
-- **Performance Metrics**:
-  - Daily tour length
-  - Driver working time (targeting 3 hours/day)
-  - Parcel delivery delays
-  - Customer satisfaction indicators
-
-## 🛠️ Technologies Used
-
-- **Language**: Python
-- **IDE**: Jupyter Notebook
-- **Key Libraries**:
-  - NetworkX (graph operations)
-  - NumPy (numerical computations)
-  - Matplotlib (visualization)
-  - Pickle (data serialization)
-
-## 📊 Methodology
-
-### 1. Data Generation
-- `generatePoint(n)`: Creates 50 delivery points with proper spacing
-- `createMap(p)`: Generates the delivery network
-- `placeWarehouse(M)`: Strategically positions warehouse to minimize delivery distances
-
-### 2. Shortest Path Finding
-Two algorithms ensure optimal routing:
-- **A* Algorithm**: Heuristic-based pathfinding with cost estimation
-- **Floyd-Warshall Algorithm**: Simultaneous shortest path calculation for all node pairs
-
-Result: Shortest path distance = **2,189 meters**
-
-### 3. Delivery Route Optimization
-- Uses Iterative Integer Programming
-- Applies Heuristic Methods for closed-loop optimal paths
-- Maximizes parcels delivered while minimizing distance traveled
-
-### 4. Simulation
-- `simulation()`: Single scenario simulation
-- `multisimulation()`: Runs 50-day simulations for 100 customers
-- Tests multiple parameter combinations to find optimal configuration
-
-## 📈 Results
-
-### Optimal Configuration
-- **Parcel Probability (p)**: 0.22
-- **Cargo Bike Range**: 30km (30,000 meters)
-- **Average Tour Length**: 29,814 meters
-- **Average Working Time**: ~180 minutes (3 hours target)
-- **Average Daily Leftover Parcels**: 46.31
-- **Delivery Success Rate**: ~80% of parcels delivered within 3 days
-
-### Key Findings
-✅ Driver working hours consistently meet the 3-hour target  
-✅ Tour length stays within bike range limits  
-✅ High customer satisfaction with timely deliveries  
-✅ Sustainable and cost-effective operations
-
-## 🚀 Getting Started
-
-### Prerequisites
-```bash
-python >= 3.7
-jupyter notebook
-```
-
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/wedoo-delivery-optimization.git
-
-# Navigate to project directory
-cd wedoo-delivery-optimization
-
-# Install required packages
-pip install -r requirements.txt
-```
-
-### Usage
-```python
-# Generate data with your student ID (last 4 digits as seed)
-seed_value = 8590  # Example
-generateData(seed_value)
-
-# Run single simulation
-results = simulation(p=0.22, bike_range=30000)
-
-# Run multiple simulations
-multi_results = multisimulation(p_values=[0.20, 0.22, 0.25, 0.30], 
-                                ranges=[30000, 35000, 40000, 45000],
-                                days=50,
-                                customers=100)
-```
-
-## 📁 Project Structure
-```
-wedoo-delivery-optimization/
-│
-├── data/
-│   ├── data.pickled          # Generated simulation data
-│   └── sampledata.pickled    # Sample test data
-│
-├── notebooks/
-│   └── simulation.ipynb      # Main simulation notebook
-│
-├── src/
-│   ├── data_generation.py    # Map and data generation
-│   ├── pathfinding.py        # A* and Floyd-Warshall algorithms
-│   ├── route_optimization.py # Route optimization logic
-│   └── simulation.py         # Simulation functions
-│
-├── results/
-│   ├── figures/              # Generated plots and visualizations
-│   └── analysis/             # Simulation results and analysis
-│
-├── requirements.txt
-└── README.md
-```
-
-## 📊 Visualizations
-
-The system generates multiple visualizations:
-- Township map with delivery points and warehouse
-- Optimal delivery routes
-- Daily working time histograms
-- Parcel delivery performance charts
-- Tour length analysis
-
-## 🔬 Future Enhancements
-
-- **Dynamic Routing**: Real-time route adjustment based on traffic conditions
-- **Multi-Warehouse Support**: Scale to multiple distribution centers
-- **Weather Integration**: Factor in weather conditions affecting bike performance
-- **Machine Learning**: Predictive modeling for demand forecasting
-- **Enhanced Dataset**: Incorporate richer, real-world data for more accurate simulations
-- **Mobile App Integration**: Real-time driver tracking and customer notifications
-
-## 📚 Literature & References
-
-This project builds upon research in:
-- B2C e-commerce distribution simulation [Arnold et al.]
-- Logistics system potential analysis [Wasiak, 2009]
-- Computer-based simulation in logistics [Silva et al.]
-- Monte Carlo-based simulation frameworks [Perboli et al.]
-- Cargo cycle delivery optimization studies
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-
+</div>
 
 ---
 
-**Note**: This simulation model is designed for educational and research purposes to help We-Doo optimize their delivery operations before full-scale implementation.
+## Overview
+
+A simulation-based optimization model for **We-Doo**, a last-mile delivery concept pairing traditional parcel drop-offs with eco-friendly **electric cargo bikes** in urban townships. The model balances **bike battery range**, **driver shift limits (3 hrs/day)**, and **customer delivery delays**.
+
+> **Note:** Source notebooks and pickled simulation data (`src/`, `data/`, `notebooks/`) are not currently committed in this repository root. The documentation below reflects the full study design and recorded simulation outputs.
+
+---
+
+## Optimal Configuration & Results
+
+| Metric | Optimal Result |
+| :--- | :---: |
+| **Parcel Probability (`p`)** | `0.22` |
+| **Cargo Bike Range** | `30 km` (`30,000 m`) |
+| **Shortest Path Distance** | **`2,189 m`** |
+| **Average Tour Length** | **`29,814 m`** |
+| **Average Driver Working Time** | **`~180 min`** (3-hour target) |
+| **Average Daily Leftover Parcels** | `46.31` |
+| **Delivery Success Rate** | **`~80%` delivered within 3 days** |
+
+- Driver hours consistently hit the 3-hour shift target
+- Tours stay safely inside the 30 km cargo bike range constraint
+- Demonstrates sustainable, cost-effective urban last-mile operations
+
+---
+
+## Methodology
+
+1. **Map & Warehouse Generation:** `generatePoint(n)` places 50 spaced customer nodes; `createMap(p)` constructs the network; `placeWarehouse(M)` positions the depot to minimize distances.
+2. **Shortest-Path Routing:** Compares **`A*` (heuristic pathfinding)** and **`Floyd-Warshall` (all-pairs shortest paths)**.
+3. **Closed-Loop Optimization:** Combines **Iterative Integer Programming** with heuristics to maximize parcels delivered per unit distance.
+4. **Multi-Scenario Simulation:** Evaluates `p ∈ {0.20, 0.22, 0.25, 0.30, 0.40}` across bike ranges `{30, 35, 40, 45 km}` over **50-day / 100-customer** runs (`multisimulation()`).
+
+---
+
+## Tech Stack
+
+![Python](https://img.shields.io/badge/Python-%E2%89%A5%203.7-3776AB?style=flat-square&logo=python&logoColor=white)
+![NetworkX](https://img.shields.io/badge/NetworkX-0369A1?style=flat-square)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat-square)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
+![Pickle](https://img.shields.io/badge/Pickle-4B5563?style=flat-square)
+
+---
+
+## Planned / Referenced Study Layout
+
+```text
+wedoo-delivery-optimization/
+├── data/          # data.pickled, sampledata.pickled
+├── notebooks/     # simulation.ipynb
+├── src/           # data_generation.py, pathfinding.py, route_optimization.py, simulation.py
+└── results/       # figures/ and analysis/
+```
+
+---
+
+## Future Enhancements
+
+- Dynamic traffic-aware routing & weather-adjusted bike range
+- Multi-warehouse scaling & ML demand forecasting
+- Real-time driver tracking & customer ETA notifications
+
+## References
+
+- Arnold et al. — B2C e-commerce distribution simulation
+- Wasiak (2009) — Logistics system potential analysis
+- Silva et al. — Computer-based simulation in logistics
+- Perboli et al. — Monte Carlo simulation frameworks
+
+Built by **[Ayush Kumar](https://github.com/Ayushkumr1)**.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:8B5CF6,100:0D1117&height=100&section=footer" width="100%" alt="Footer Wave" />
