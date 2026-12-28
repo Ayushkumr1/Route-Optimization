@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We-Doo Route Optimization — Delivery Network Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blueprint: #f4f3ef;
+      --white: #ffffff;
+      --graphite: #1b1f23;
+      --muted: #5c636a;
+      --rule: #d4d1c9;
+      --lane: #166534;
+      --vermilion: #c2410c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "IBM Plex Sans", system-ui, sans-serif; background: var(--blueprint); color: var(--graphite); line-height: 1.58; font-size: 16px; }
+    h1, h2, h3, .brand { font-family: "Space Grotesk", system-ui, sans-serif; }
+    a { color: var(--vermilion); text-decoration: none; border-bottom: 1px solid rgba(194,65,12,.32); }
+    :focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    header { border-bottom: 2px solid var(--graphite); padding: 16px 0; }
+    .head-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; color: var(--graphite); border: 0; }
+    nav { display: flex; gap: 22px; font-size: 0.92rem; }
+    nav a { color: var(--muted); border: 0; }
+    nav a:hover { color: var(--graphite); }
+
+    .intro-band { padding: 38px 0 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
+    h1 { font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; max-width: 22ch; }
+    .lead { max-width: 44ch; color: var(--muted); font-size: 0.96rem; }
+
+    /* Switchboard control bar above transit map */
+    .switchboard { border: 1px solid var(--graphite); background: var(--white); margin-bottom: 48px; }
+    .control-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 24px;
+      align-items: end;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--rule);
+      background: #faf9f6;
+    }
+    .control-bar label { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+    .control-bar strong { color: var(--graphite); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--lane); }
+    button {
+      font-family: inherit; font-size: 0.88rem; font-weight: 500;
+      padding: 8px 16px; background: var(--graphite); color: #fff; border: 0; cursor: pointer;
+    }
+    button:hover { background: var(--lane); }
+    canvas#mapCanvas { width: 100%; height: 390px; display: block; background: #fbfaf7; }
+    .readout-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+    .readout-strip div { padding: 14px 20px; border-right: 1px solid var(--rule); }
+    .readout-strip div:last-child { border-right: 0; }
+    .readout-strip span { display: block; font-size: 0.82rem; color: var(--muted); }
+    .readout-strip strong { font-family: "Space Grotesk", sans-serif; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+    .map-note { padding: 10px 20px; font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--rule); background: #faf9f6; }
+
+    section.band { padding: 40px 0; border-top: 1px solid var(--rule); }
+    h2 { font-size: 1.55rem; margin-bottom: 10px; }
+    p.sub { color: var(--muted); max-width: 66ch; margin-bottom: 22px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-top: 2px solid var(--graphite); font-size: 0.93rem; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--rule); text-align: left; }
+    td.r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .algos { display: grid; gap: 16px; }
+    .algos div { border-left: 3px solid var(--lane); padding-left: 14px; }
+    .algos h3 { font-size: 1rem; margin-bottom: 3px; }
+    .algos p { font-size: 0.92rem; color: var(--muted); }
+
+    footer { border-top: 2px solid var(--graphite); padding: 24px 0 36px; font-size: 0.9rem; color: var(--muted); }
+    .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 820px) {
+      .control-bar, .two-col { grid-template-columns: 1fr; }
+      .readout-strip { grid-template-columns: repeat(2, 1fr); }
+      .readout-strip div:nth-child(2) { border-right: 0; }
+      .readout-strip div:nth-child(1), .readout-strip div:nth-child(2) { border-bottom: 1px solid var(--rule); }
+      canvas#mapCanvas { height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <a class="brand" href="#top">We-Doo Route Optimization</a>
+      <nav aria-label="Primary">
+        <a href="#findings">Optimal findings</a>
+        <a href="#logistics">Urban logistics</a>
+        <a href="https://github.com/Ayushkumr1/Route-Optimization" target="_blank" rel="noopener">Source repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <div class="intro-band">
+      <h1>Cargo-bike last-mile delivery simulation</h1>
+      <p class="lead">Balances electric bike battery range, 3-hour evening shifts, and parcel delays across 50–100 simulated urban addresses.</p>
+    </div>
+
+    <div class="switchboard">
+      <div class="control-bar">
+        <div>
+          <label for="pSlider"><span>Parcel probability (p)</span><strong id="pVal">0.22</strong></label>
+          <input type="range" id="pSlider" min="0.10" max="0.45" step="0.02" value="0.22" />
+        </div>
+        <div>
+          <label for="rSlider"><span>Bike range limit</span><strong id="rVal">30 km</strong></label>
+          <input type="range" id="rSlider" min="20" max="45" step="5" value="30" />
+        </div>
+        <button type="button" id="regenBtn">Regenerate township</button>
+      </div>
+      <canvas id="mapCanvas" width="1120" height="390" aria-label="Simulated township cargo bike tour map showing served green nodes and leftover amber nodes"></canvas>
+      <div class="readout-strip">
+        <div><span>Active addresses</span><strong id="demandOut">0</strong></div>
+        <div><span>Served within range</span><strong id="servedOut" style="color:var(--lane);">0</strong></div>
+        <div><span>Simulated tour length</span><strong id="distOut">0 km</strong></div>
+        <div><span>Leftover parcels</span><strong id="leftOut" style="color:var(--vermilion);">0</strong></div>
+      </div>
+      <div class="map-note">Illustrative greedy nearest-neighbor tour across 50 synthetic township points (green = served, orange = leftover, square = depot). Source notebooks are not currently committed in the repository root.</div>
+    </div>
+
+    <section class="band" id="findings">
+      <h2>Optimal configuration from the study</h2>
+      <p class="sub">Evaluated across parcel probabilities 0.20 to 0.40 and bike ranges 30 to 45 km over 50-day simulations for 100 customers.</p>
+      <div class="two-col">
+        <table>
+          <tbody>
+            <tr><td>Optimal parcel probability (p)</td><td class="r">0.22</td></tr>
+            <tr><td>Recommended bike range</td><td class="r">30 km (30,000 m)</td></tr>
+            <tr><td>Shortest path distance</td><td class="r">2,189 m</td></tr>
+            <tr><td>Average daily tour length</td><td class="r">29,814 m</td></tr>
+            <tr><td>Average driver shift</td><td class="r">~180 min</td></tr>
+            <tr><td>Average daily leftover parcels</td><td class="r">46.31</td></tr>
+            <tr><td>Delivered within 3 days</td><td class="r">~80%</td></tr>
+          </tbody>
+        </table>
+        <div class="algos">
+          <div><h3>A* search</h3><p>Heuristic pathfinding computes minimum-cost links between customer coordinates and the central warehouse.</p></div>
+          <div><h3>Floyd-Warshall</h3><p>Builds the all-pairs shortest-path distance matrix used during multi-day simulation runs.</p></div>
+          <div><h3>Iterative integer programming</h3><p>Selects closed-loop tours maximizing parcels delivered inside battery and 3-hour shift constraints.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="logistics">
+      <h2>Why right-sizing matters for urban logistics</h2>
+      <p class="sub">Oversized battery fleets raise capital cost unnecessarily, while undersized routes miss delivery SLAs. Matching a 30 km cargo bike to a 29.8 km average tour delivers near-complete utilization with predictable evening shifts and zero tailpipe emissions.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Ayush Kumar</span>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="https://github.com/Ayushkumr1/Route-Optimization" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://www.linkedin.com/in/ayushkumr" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('mapCanvas'), ctx = canvas.getContext('2d');
+    const hub = { x: canvas.width / 2, y: canvas.height / 2 };
+    let nodes = [];
+    function genNodes() {
+      nodes = Array.from({ length: 50 }, () => ({ x: 64 + Math.random() * (canvas.width - 128), y: 42 + Math.random() * (canvas.height - 84), r: Math.random() }));
+      drawMap();
+    }
+    function drawMap() {
+      const p = parseFloat(document.getElementById('pSlider').value);
+      const maxKm = Number(document.getElementById('rSlider').value);
+      document.getElementById('pVal').textContent = p.toFixed(2);
+      document.getElementById('rVal').textContent = maxKm + ' km';
+
+      ctx.fillStyle = '#fbfaf7'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(27,31,35,0.06)'; ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+      const pxToKm = 0.012;
+      const active = nodes.filter(n => n.r < p);
+      const unvisited = [...active], route = [];
+      let cur = hub, totalKm = 0;
+      while (unvisited.length) {
+        let bestI = 0, bestD = Infinity;
+        unvisited.forEach((n, i) => { const d = Math.hypot(n.x - cur.x, n.y - cur.y) * pxToKm; if (d < bestD) { bestD = d; bestI = i; } });
+        const next = unvisited[bestI];
+        const backKm = Math.hypot(next.x - hub.x, next.y - hub.y) * pxToKm;
+        if (totalKm + bestD + backKm <= maxKm) { totalKm += bestD; route.push(next); cur = next; unvisited.splice(bestI, 1); }
+        else break;
+      }
+      if (route.length) totalKm += Math.hypot(cur.x - hub.x, cur.y - hub.y) * pxToKm;
+
+      nodes.filter(n => n.r >= p).forEach(n => { ctx.fillStyle = 'rgba(92,99,106,0.22)'; ctx.beginPath(); ctx.arc(n.x, n.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
+      if (route.length) {
+        ctx.strokeStyle = '#166534'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(hub.x, hub.y);
+        route.forEach(n => ctx.lineTo(n.x, n.y)); ctx.lineTo(hub.x, hub.y); ctx.stroke();
+      }
+      route.forEach(n => { ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(n.x, n.y, 6, 0, Math.PI * 2); ctx.fill(); });
+      unvisited.forEach(n => { ctx.fillStyle = '#c2410c'; ctx.beginPath(); ctx.arc(n.x, n.y, 6, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#1b1f23'; ctx.fillRect(hub.x - 9, hub.y - 9, 18, 18);
+      ctx.strokeStyle = '#fbfaf7'; ctx.lineWidth = 2; ctx.strokeRect(hub.x - 9, hub.y - 9, 18, 18);
+
+      document.getElementById('demandOut').textContent = active.length;
+      document.getElementById('servedOut').textContent = route.length;
+      document.getElementById('distOut').textContent = totalKm.toFixed(1) + ' / ' + maxKm + ' km';
+      document.getElementById('leftOut').textContent = unvisited.length;
+    }
+    document.getElementById('pSlider').addEventListener('input', drawMap);
+    document.getElementById('rSlider').addEventListener('input', drawMap);
+    document.getElementById('regenBtn').addEventListener('click', genNodes);
+    genNodes();
+  </script>
+</body>
+</html>
