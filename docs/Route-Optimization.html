@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Route Optimization | We-Doo Cargo Bike Simulation</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#090717;--surface:#120f2b;--surface-2:#1b1640;--border:rgba(167,139,250,.22);--text:#f5f3ff;--muted:#a9a2cc;--accent:#a78bfa;--accent-2:#10b981;--amber:#f59e0b;--radius:14px}
+    [data-theme="light"]{--bg:#f6f4ff;--surface:#fff;--surface-2:#ece8ff;--border:rgba(109,40,217,.16);--text:#0f172a;--muted:#475569;--accent:#6d28d9;--accent-2:#059669}
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 80% 0%,rgba(139,92,246,.14),transparent 42%),var(--bg);color:var(--text);line-height:1.6}
+    a{color:var(--accent);text-decoration:none}.container{max-width:1160px;margin:0 auto;padding:0 20px}
+    nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;max-width:1160px;margin:0 auto}
+    .nav-links{display:flex;gap:16px;font-size:.88rem}.nav-links a{color:var(--muted)}.nav-links a:hover{color:var(--accent)}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:.85rem;cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border:none;color:#fff}
+    header.hero{padding:56px 0 30px}.pill{font-size:.77rem;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--accent);display:inline-block;margin:0 6px 8px 0}
+    h1{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;margin-bottom:12px}h1 span{background:linear-gradient(90deg,var(--accent),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .subtitle{color:var(--muted);max-width:740px;margin-bottom:22px}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:26px}
+    .kpi .label{font-size:.76rem;color:var(--muted);text-transform:uppercase}.kpi .value{font-size:1.85rem;font-weight:800}.kpi .sub{font-size:.82rem;color:var(--accent-2)}
+    section{padding:36px 0}.section-head{margin-bottom:16px}.section-head h2{font-size:1.55rem;margin-bottom:4px}.section-head p{color:var(--muted)}
+    .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    canvas#mapCanvas{width:100%;height:340px;border-radius:10px;border:1px solid var(--border);background:#0c0a20;display:block}
+    .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+    input[type="range"]{accent-color:var(--accent);width:185px}
+    .notice{font-size:.82rem;color:var(--amber);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);padding:10px 14px;border-radius:10px;margin-top:12px}
+    footer{border-top:1px solid var(--border);padding:26px 0 38px;color:var(--muted);font-size:.88rem;margin-top:24px}
+    @media(max-width:720px){.nav-links{display:none}}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <strong>🚲 We-Doo · Route Optimization</strong>
+  <div class="nav-links"><a href="#sim">Live Route Map</a><a href="#results">Optimal Config</a><a href="#impact">Market Impact</a></div>
+  <div style="display:flex;gap:8px;"><button class="btn" id="themeBtn">☀/🌙</button><a class="btn btn-primary" href="https://github.com/Ayushkumr1/Route-Optimization" target="_blank" rel="noopener">GitHub Repo ↗</a></div>
+</div></nav>
+
+<main class="container">
+  <header class="hero">
+    <div><span class="pill">A* &amp; Floyd-Warshall</span><span class="pill">Iterative Integer Programming</span><span class="pill">Cargo Bike Logistics</span></div>
+    <h1>We-Doo <span>Last-Mile Delivery</span> Route Optimization</h1>
+    <p class="subtitle">Simulation-based optimization balancing electric cargo-bike battery range, 3-hour driver shifts, and parcel delays across 50–100 urban customer nodes.</p>
+    <div class="kpi-grid">
+      <div class="card kpi"><div class="label">Shortest Path</div><div class="value">2,189 m</div><div class="sub">A* / Floyd-Warshall</div></div>
+      <div class="card kpi"><div class="label">Optimal Bike Range</div><div class="value">30 km</div><div class="sub">Avg tour: 29,814 m (p = 0.22)</div></div>
+      <div class="card kpi"><div class="label">Avg Shift Duration</div><div class="value">~180 min</div><div class="sub">Hits 3-hour target</div></div>
+      <div class="card kpi"><div class="label">Delivery Success</div><div class="value">~80%</div><div class="sub">Delivered within 3 days</div></div>
+    </div>
+  </header>
+
+  <section id="sim">
+    <div class="section-head"><h2>Interactive Cargo-Bike Tour Visualizer</h2><p>Adjust parcel probability <code>p</code> and bike range to watch the simulated hub-to-customer tour adapt in real time (stops inside budget turn emerald; leftover parcels show in amber).</p></div>
+    <div class="card">
+      <div class="controls">
+        <label style="font-size:.84rem;color:var(--muted);">Parcel Probability (p): <strong id="pVal">0.22</strong><br><input type="range" id="pSlider" min="0.10" max="0.45" step="0.02" value="0.22" /></label>
+        <label style="font-size:.84rem;color:var(--muted);">Bike Range (km): <strong id="rVal">30 km</strong><br><input type="range" id="rSlider" min="20" max="45" step="5" value="30" /></label>
+        <button class="btn" id="regenBtn">Regenerate Township</button>
+      </div>
+      <canvas id="mapCanvas" width="900" height="340"></canvas>
+      <div class="kpi-grid" style="margin-top:14px;">
+        <div class="card" style="padding:12px;"><div class="label" style="font-size:.72rem;color:var(--muted);">ACTIVE DEMAND NODES</div><div id="demandOut" style="font-size:1.35rem;font-weight:800;">0</div></div>
+        <div class="card" style="padding:12px;"><div class="label" style="font-size:.72rem;color:var(--muted);">SERVED IN SHIFT</div><div id="servedOut" style="font-size:1.35rem;font-weight:800;color:var(--accent-2);">0</div></div>
+        <div class="card" style="padding:12px;"><div class="label" style="font-size:.72rem;color:var(--muted);">TOUR DISTANCE</div><div id="distOut" style="font-size:1.35rem;font-weight:800;">0 km</div></div>
+        <div class="card" style="padding:12px;"><div class="label" style="font-size:.72rem;color:var(--muted);">LEFTOVER PARCELS</div><div id="leftOut" style="font-size:1.35rem;font-weight:800;color:var(--amber);">0</div></div>
+      </div>
+      <div class="notice"><strong>Client-Side Illustration:</strong> Uses a browser greedy nearest-neighbor heuristic across 50 synthetic township coordinates to illustrate the range vs. leftover trade-off described in the We-Doo study (source notebooks are not currently committed to the repository).</div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="section-head"><h2>Optimal Study Configuration</h2></div>
+    <div class="grid-2">
+      <div class="card" style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+          <tbody>
+            <tr><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--muted);">Parcel Probability (<code>p</code>)</td><td style="padding:10px;border-bottom:1px solid var(--border);"><strong>0.22</strong></td></tr>
+            <tr><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--muted);">Cargo Bike Range</td><td style="padding:10px;border-bottom:1px solid var(--border);"><strong>30 km (30,000 m)</strong></td></tr>
+            <tr><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--muted);">Average Tour Length</td><td style="padding:10px;border-bottom:1px solid var(--border);"><strong>29,814 m</strong> (99.4% utilization)</td></tr>
+            <tr><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--muted);">Average Daily Leftovers</td><td style="padding:10px;border-bottom:1px solid var(--border);"><strong>46.31 parcels</strong></td></tr>
+            <tr><td style="padding:10px;color:var(--muted);">Working Time / Delivery Rate</td><td style="padding:10px;"><strong>~180 min · ~80% ≤ 3 days</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card"><h3 style="margin-bottom:8px;">Algorithms Applied</h3>
+        <ul style="color:var(--muted);padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>A* Search:</strong> Heuristic-guided point-to-point shortest paths across customer nodes.</li>
+          <li><strong>Floyd-Warshall:</strong> All-pairs shortest-path matrix for instant tour cost lookups.</li>
+          <li><strong>Iterative Integer Programming:</strong> Closed-loop optimization maximizing deliveries within battery &amp; shift caps.</li>
+          <li><strong>50-Day Multi-Scenario Simulation:</strong> Tests <code>p ∈ [0.20, 0.40]</code> × ranges <code>30–45 km</code> for 100 customers.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="impact">
+    <div class="section-head"><h2>Real-World Urban Logistics Impact</h2></div>
+    <div class="grid-3">
+      <div class="card"><h3>Lower Emissions &amp; Costs</h3><p style="color:var(--muted);margin-top:6px;">Replaces short diesel van loops with electric cargo bikes optimized to right-sized 30 km batteries.</p></div>
+      <div class="card"><h3>Fair Driver Shift Planning</h3><p style="color:var(--muted);margin-top:6px;">Keeps evening shifts consistently around the 3-hour target without overloading couriers.</p></div>
+      <div class="card"><h3>Scalable Micro-Hub Blueprint</h3><p style="color:var(--muted);margin-top:6px;">Extends naturally to multi-warehouse networks, live traffic APIs, and ML demand forecasting.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+  <span>Built by <a href="https://github.com/Ayushkumr1" target="_blank" rel="noopener">Ayush Kumar</a></span>
+  <span><a href="https://github.com/Ayushkumr1/Route-Optimization" target="_blank" rel="noopener">Source Repo</a> · <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a></span>
+</div></footer>
+
+<script>
+const root=document.documentElement;
+document.getElementById('themeBtn').onclick=()=>{root.setAttribute('data-theme',root.getAttribute('data-theme')==='dark'?'light':'dark');drawMap();};
+const canvas=document.getElementById('mapCanvas'), ctx=canvas.getContext('2d');
+let nodes=[], hub={x:450,y:170};
+function genNodes(){
+  nodes=Array.from({length:50},(_,i)=>({id:i,x:55+Math.random()*790,y:40+Math.random()*260,r:Math.random()}));
+  drawMap();
+}
+function drawMap(){
+  const p=parseFloat(document.getElementById('pSlider').value);
+  const maxKm=+document.getElementById('rSlider').value;
+  document.getElementById('pVal').textContent=p.toFixed(2);
+  document.getElementById('rVal').textContent=maxKm+' km';
+  ctx.fillStyle='#0c0a20'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='rgba(167,139,250,.08)';
+  for(let x=0;x<canvas.width;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+  for(let y=0;y<canvas.height;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+
+  // 1px = 0.015 km scale so 50-node township produces realistic ~25-40 km tours
+  const pxToKm=0.015;
+  const active=nodes.filter(n=>n.r<p);
+  const unvisited=[...active], route=[];
+  let cur=hub, totalKm=0;
+  while(unvisited.length){
+    let bestI=0, bestD=Infinity;
+    unvisited.forEach((n,i)=>{const d=Math.hypot(n.x-cur.x,n.y-cur.y)*pxToKm;if(d<bestD){bestD=d;bestI=i;}});
+    const next=unvisited[bestI], backKm=Math.hypot(next.x-hub.x,next.y-hub.y)*pxToKm;
+    if(totalKm+bestD+backKm<=maxKm){
+      totalKm+=bestD; route.push(next); cur=next; unvisited.splice(bestI,1);
+    } else break;
+  }
+  if(route.length) totalKm+=Math.hypot(cur.x-hub.x,cur.y-hub.y)*pxToKm;
+
+  // Draw inactive nodes
+  nodes.filter(n=>n.r>=p).forEach(n=>{ctx.fillStyle='rgba(167,139,250,.22)';ctx.beginPath();ctx.arc(n.x,n.y,3.5,0,Math.PI*2);ctx.fill();});
+  // Draw route
+  if(route.length){
+    ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(hub.x,hub.y);
+    route.forEach(n=>ctx.lineTo(n.x,n.y)); ctx.lineTo(hub.x,hub.y); ctx.stroke();
+  }
+  // Draw served & leftover
+  route.forEach(n=>{ctx.fillStyle='#10b981';ctx.beginPath();ctx.arc(n.x,n.y,6,0,Math.PI*2);ctx.fill();});
+  unvisited.forEach(n=>{ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(n.x,n.y,6,0,Math.PI*2);ctx.fill();});
+  // Hub
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(hub.x,hub.y,9,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#8b5cf6'; ctx.lineWidth=3; ctx.stroke();
+
+  document.getElementById('demandOut').textContent=active.length;
+  document.getElementById('servedOut').textContent=route.length;
+  document.getElementById('distOut').textContent=totalKm.toFixed(1)+' / '+maxKm+' km';
+  document.getElementById('leftOut').textContent=unvisited.length;
+}
+document.getElementById('pSlider').oninput=drawMap;
+document.getElementById('rSlider').oninput=drawMap;
+document.getElementById('regenBtn').onclick=genNodes;
+genNodes();
+</script>
+</body>
+</html>
